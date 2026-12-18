@@ -281,4 +281,73 @@ window.addEventListener("load",async()=>{
  },1000);
 });
 </script>
+
+<script>
+// profile-locked-v1
+function profileModal(){
+ let m=document.getElementById("profilemodal");
+ if(!m){
+  m=document.createElement("div");m.id="profilemodal";
+  m.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;padding:18px";
+  document.body.appendChild(m);
+ }
+ return m;
+}
+async function showProfile(id,unlocked){
+ let r=await sb.from("mamafuas_public").select("*").eq("id",id).single();
+ if(r.error) return alert(r.error.message);
+ let m=r.data;
+ let phone="07** *** ***";
+ if(unlocked){
+  let p=await sb.from("mamafuas").select("phone").eq("id",id).single();
+  if(!p.error) phone=p.data.phone||phone;
+ }
+ let wa=phone.replace(/[^0-9]/g,"").replace(/^0/,"254");
+ let modal=profileModal();
+ modal.innerHTML="<div style='max-width:480px;margin:30px auto;background:#151515;border-radius:22px;padding:20px;color:#fff'>"
+ +"<button onclick='document.getElementById(\"profilemodal\").style.display=\"none\"' style='float:right;background:#333;color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px'>×</button>"
+ +"<img src='"+(m.selfie_url||"")+"' style='width:100%;height:320px;object-fit:cover;border-radius:18px;"+(unlocked?"":"filter:blur(14px)")+"'>"
+ +(unlocked?"":"<p style='text-align:center;font-size:20px'>🔒 Photo locked</p>")
+ +"<h2>"+m.name+" <span class=ver>✓ Verified</span></h2>"
+ +"<p>📍 "+m.estate+"<br>⭐⭐⭐⭐⭐ New • 0 jobs done<br><b>KES "+m.price+" /day</b></p>"
+ +"<p><span class=tag>House Cleaning</span> <span class=tag2>Available Today</span></p>"
+ +"<p style='font-size:20px'><b>"+phone+"</b></p>"
+ +(unlocked
+   ?"<a href='tel:"+phone+"' style='display:block;text-align:center;background:#7c3aed;color:#fff;padding:16px;border-radius:14px;text-decoration:none;font-weight:bold;margin:8px 0'>📞 Call Mamafua</a><a href='https://wa.me/"+wa+"' style='display:block;text-align:center;background:#0a7a42;color:#fff;padding:16px;border-radius:14px;text-decoration:none;font-weight:bold'>WhatsApp Mamafua</a><p style='color:#aaa;text-align:center'>ID Photo is private. Only Admin sees ID.</p>"
+   :"<button class=act onclick='unlockProfile("+m.id+",\""+m.name+"\")'>Unlock Contact • KES 100</button><p style='color:#aaa;text-align:center'>Pay to see clear selfie + real phone.<br>ID Photo never shared.</p>")
+ +"</div>";
+ modal.style.display="block";
+}
+window.viewp=function(nameOrId){
+ let id=parseInt(nameOrId);
+ if(!id) return alert("Profile loading, try again");
+ showProfile(id,localStorage.getItem("unlocked_"+id)==="1");
+};
+window.unlockProfile=async function(id,name){
+ let p=prompt("Enter M-Pesa phone for STK Push KES 100 to unlock "+name);
+ if(!p) return;
+ if(!confirm("STK Push KES 100 sent to "+p+" - Enter PIN? (Demo until Daraja)")) return;
+ await sb.from("payments").insert({client_phone:p,mamafua_name:name,amount:100,status:"demo_paid"});
+ localStorage.setItem("unlocked_"+id,"1");
+ alert("Unlocked! Profile open for you.");
+ showProfile(id,true);
+};
+window.unlock=function(name){
+ alert("Tap View Profile first, then Unlock inside profile.");
+};
+// re-render cards from public view, no phone no ID
+window.addEventListener("load",()=>{
+ setTimeout(async()=>{
+  let r=await sb.from("mamafuas_public").select("*").order("created_at",{ascending:false});
+  if(r.error) return;
+  let list=document.getElementById("list");
+  list.innerHTML=r.data.length?"":"<div class=card>No verified Mamafua yet.</div>";
+  r.data.forEach(m=>{
+   let d=document.createElement("div");d.className="card";d.id="db-"+m.id;
+   d.innerHTML="<div style='display:flex;gap:12px'><img src='"+(m.selfie_url||"")+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover'><div style='flex:1'><b style='font-size:18px'>"+m.name+"</b> <span class=ver>✓ Verified by SavaTech</span><br><span style='color:#aaa'>📍 "+m.estate+"</span><br>⭐⭐⭐⭐⭐ <span style='color:#aaa'>New • 0 jobs done</span></div></div><div style='margin:10px 0'><span class=tag>House Cleaning</span> <span class=tag2>Available Today</span></div><div style='display:flex;justify-content:space-between'><b>KES "+m.price+" <span style='color:#aaa;font-weight:400'>/day</span></b><span style='color:#aaa'>07** *** ***</span></div><div style='display:flex;gap:8px;margin-top:10px'><button class=btn2 onclick='viewp("+m.id+")'>View Profile</button><button class=btn3 onclick='viewp("+m.id+")'>Unlock Contact • KES 100</button></div>";
+   list.appendChild(d);
+  });
+ },2000);
+});
+</script>
 </body></html>
