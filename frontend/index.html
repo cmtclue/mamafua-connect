@@ -242,7 +242,7 @@ window.alogin=async function(){
  if(s.data.session){localStorage.setItem("mamafua_admin","1");location.hash="admin";}
 };
 window.addEventListener("load",async()=>{
- if(localStorage.getItem("mamafua_admin")!=="1") return;
+ if(localStorage.getItem("mamafua_page")!=="admin") return;
  let s=await sb.auth.getSession();
  if(!s.data.session) return;
  setTimeout(async()=>{
@@ -250,6 +250,35 @@ window.addEventListener("load",async()=>{
   if(btns.length) btns[btns.length-1].click();
   setTimeout(async()=>{await window.renderAdmin();await showPayments();},500);
  },900);
+});
+</script>
+
+<script>
+// page-refresh-v5
+document.addEventListener("click",(e)=>{
+ let t=(e.target.innerText||"").trim();
+ let pages={"Home":"home","Find":"find","Find Mamafua":"find","Join":"join","Become Mamafua":"join","Dash":"dash","Admin":"admin","Login":"login"};
+ for(let k in pages){ if(t===k || t.endsWith(k)){ localStorage.setItem("mamafua_page",pages[k]); location.hash=pages[k]; break; } }
+},true);
+window.addEventListener("load",async()=>{
+ let page=localStorage.getItem("mamafua_page")||"home";
+ if(page==="admin"){
+  let s=await sb.auth.getSession();
+  if(s.data.session){
+   setTimeout(async()=>{
+    let btns=[...document.querySelectorAll("button,a,div")].filter(x=>x.innerText && x.innerText.trim().endsWith("Admin"));
+    if(btns.length) btns[btns.length-1].click();
+    setTimeout(async()=>{await window.renderAdmin();await showPayments();
+     let dup=document.getElementById("paylist2"); if(dup) dup.remove();
+    },500);
+   },900);
+  }
+ }
+ setInterval(()=>{
+  let dup=document.getElementById("paylist2"); if(dup) dup.remove();
+  let lists=document.querySelectorAll("#paylist3");
+  lists.forEach((x,i)=>{if(i>0)x.remove();});
+ },1000);
 });
 </script>
 </body></html>
