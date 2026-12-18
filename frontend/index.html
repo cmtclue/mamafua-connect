@@ -134,4 +134,54 @@ window.approveKyc=async function(id){let r=await sb.from("mamafuas").update({sta
 window.rejectKyc=async function(id){let r=await sb.from("mamafuas").update({status:"rejected"}).eq("id",id);if(r.error)return alert(r.error.message);alert("REJECTED saved");renderAdmin();};
 window.deleteKyc=async function(id){if(!confirm("Delete this Mamafua forever?"))return;let r=await sb.from("mamafuas").delete().eq("id",id);if(r.error)return alert(r.error.message);alert("DELETED");renderAdmin();};
 </script>
+
+<script>
+// clean-fake-payments-v1
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  document.querySelectorAll("#list .card").forEach(c=>{
+   if(!c.id || !c.id.startsWith("db-")) c.remove();
+  });
+  let list=document.getElementById("list");
+  if(list && !list.querySelector(".card")){
+   list.innerHTML="<div class=card>No verified Mamafua yet. Join and wait Admin approve.</div>";
+  }
+ },1600);
+});
+let oldRenderAdmin=window.renderAdmin;
+window.renderAdmin=async function(){
+ if(oldRenderAdmin) await oldRenderAdmin();
+ let r=await sb.from("mamafuas").select("*");
+ if(!r.error){
+  document.getElementById("atotal").innerText=r.data.length;
+  let v=r.data.filter(m=>m.status==="verified").length;
+  let p=r.data.filter(m=>m.status==="pending").length;
+  document.getElementById("apend").innerText=p;
+  let dash=document.getElementById("adash");
+  dash.innerHTML=dash.innerHTML.replace(/Verified:\s*10/,"Verified: "+v);
+ }
+ let pay=await sb.from("payments").select("*").order("created_at",{ascending:false});
+ let fees=0;
+ if(!pay.error){
+  fees=pay.data.reduce((s,x)=>s+(x.amount||0),0);
+  document.getElementById("afees").innerText=fees;
+  document.getElementById("aunlock").innerText=pay.data.length;
+  let box=document.getElementById("paylist2");
+  if(!box){
+   box=document.createElement("div");box.id="paylist2";
+   document.getElementById("adash").appendChild(box);
+  }
+  box.innerHTML="<h3>Payments - real list</h3>"+(pay.data.length?pay.data.map(x=>"<div class=adm>"+x.client_phone+" paid KES "+x.amount+" for "+x.mamafua_name+" - "+x.status+"<br><span style='color:#aaa'>"+new Date(x.created_at).toLocaleString()+"</span></div>").join(""):"<div class=adm>No payments yet</div>");
+ }
+};
+let oldUnlock=window.unlock;
+window.unlock=async function(n){
+ let p=prompt("Enter M-Pesa phone for STK Push KES 100 to unlock "+n);
+ if(!p) return;
+ if(confirm("STK Push KES 100 sent to "+p+" - Enter PIN? (Demo until Daraja)")){
+  await sb.from("payments").insert({client_phone:p,mamafua_name:n,amount:100,status:"demo_paid"});
+  alert("Paid demo. Saved in Admin payments. Real phone unlock comes with Daraja.");
+ }
+};
+</script>
 </body></html>
