@@ -474,7 +474,7 @@ async function renderMyUnlocks(){
   return;
  }
  box.innerHTML="<h3>My Unlocks</h3><div class=card>Loading...</div>";
- let r=await sb.from("payments").select("*").in("client_phone",payers).order("created_at",{ascending:false});
+ let r=await sb.rpc("my_unlocks",{p_payers:payers});
  if(r.error){box.innerHTML="<h3>My Unlocks</h3><div class=card>"+r.error.message+"</div>";return;}
  let seen={},rows=[];
  r.data.forEach(p=>{if(!seen[p.mamafua_name]){seen[p.mamafua_name]=1;rows.push(p);}});
