@@ -204,4 +204,24 @@ window.alogin=async function(){
  }
 };
 </script>
+
+<script>
+// payments-v3
+async function showPayments(){
+ let box=document.getElementById("paylist3");
+ if(!box){box=document.createElement("div");box.id="paylist3";document.getElementById("adash").appendChild(box);}
+ box.innerHTML="<h3>Payments - real list</h3><div class=adm>Loading payments...</div>";
+ let pay=await sb.from("payments").select("*").order("created_at",{ascending:false});
+ if(pay.error){box.innerHTML="<h3>Payments - real list</h3><div class=adm>Error: "+pay.error.message+"</div>";return;}
+ let fees=pay.data.reduce((s,x)=>s+(Number(x.amount)||0),0);
+ let f=document.getElementById("afees"); if(f) f.innerText=fees;
+ let u=document.getElementById("aunlock"); if(u) u.innerText=pay.data.length;
+ box.innerHTML="<h3>Payments - real list</h3>"+(pay.data.length?pay.data.map(x=>"<div class=adm>"+(x.client_phone||"")+" paid KES "+(x.amount||0)+" for "+(x.mamafua_name||"")+" - "+(x.status||"")+"</div>").join(""):"<div class=adm>No payments yet</div>");
+}
+let prevAlogin=window.alogin;
+window.alogin=async function(){
+ await prevAlogin();
+ await showPayments();
+};
+</script>
 </body></html>
