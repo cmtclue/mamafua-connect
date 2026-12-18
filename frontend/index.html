@@ -299,8 +299,9 @@ async function showProfile(id,unlocked){
  let m=r.data;
  let phone="07** *** ***";
  if(unlocked){
-  let p=await sb.from("mamafuas").select("phone").eq("id",id).single();
-  if(!p.error) phone=p.data.phone||phone;
+  let payer=localStorage.getItem("payer_"+id)||"";
+  let p=await sb.rpc("unlock_phone",{p_id:id,p_client:payer});
+  if(!p.error && p.data) phone=p.data;
  }
  let wa=phone.replace(/[^0-9]/g,"").replace(/^0/,"254");
  let modal=profileModal();
@@ -425,5 +426,34 @@ window.addEventListener("load",()=>{
   if(b) b.remove();
  },800);
 });
+</script>
+
+<script>
+// phone-security-v1
+let oldShowProfile=window.showProfile;
+window.showProfile=async function(id,unlocked){
+ await oldShowProfile(id,false);
+ if(!unlocked) return;
+ let payer=localStorage.getItem("payer_"+id)||"";
+ let r=await sb.rpc("unlock_phone",{p_id:id,p_client:payer});
+ if(r.error || !r.data){
+  alert("Phone locked. Payment not found or 24 hours finished.");
+  localStorage.removeItem("unlocked_"+id);
+  return;
+ }
+ await oldShowProfile(id,true);
+};
+let oldUnlockProfile=window.unlockProfile;
+window.unlockProfile=async function(id,name){
+ let p=prompt("Enter M-Pesa phone for STK Push KES 100 to unlock "+name);
+ if(!p) return;
+ if(!confirm("STK Push KES 100 sent to "+p+" - Enter PIN? (Demo until Daraja)")) return;
+ let ins=await sb.from("payments").insert({client_phone:p,mamafua_name:name,amount:100,status:"demo_paid"});
+ if(ins.error) return alert(ins.error.message);
+ localStorage.setItem("unlocked_"+id,"1");
+ localStorage.setItem("payer_"+id,p);
+ alert("Unlocked! Profile open for 24 hours.");
+ showProfile(id,true);
+};
 </script>
 </body></html>
