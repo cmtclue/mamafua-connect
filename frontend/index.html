@@ -74,4 +74,24 @@ window.rejectKyc=async function(id){
  window.alogin();
 };
 </script>
+
+<script>
+// load-verified-v1
+async function loadVerified(){
+ try{
+  let r=await sb.from("mamafuas").select("*").eq("status","verified").order("created_at",{ascending:false});
+  if(r.error||!r.data) return;
+  let list=document.getElementById("list");
+  r.data.forEach(m=>{
+   if(document.getElementById("db-"+m.id)) return;
+   let d=document.createElement("div");
+   d.className="card"; d.id="db-"+m.id;
+   let img=m.selfie_url?"<img src='"+m.selfie_url+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover'>":"<div class=avatar>"+(m.name||"M")[0]+"</div>";
+   d.innerHTML="<div style='display:flex;gap:12px'>"+img+"<div style='flex:1'><b style='font-size:18px'>"+m.name+"</b> <span class=ver>✓ Verified by SavaTech</span><br><span style='color:#aaa'>📍 "+m.estate+"</span><br>⭐⭐⭐⭐⭐ <span style='color:#aaa'>New • 0 jobs done</span></div></div><div style='margin:10px 0'><span class=tag>House Cleaning</span> <span class=tag2>Available Today</span></div><div style='display:flex;justify-content:space-between'><b>KES "+(m.price||600)+" <span style='color:#aaa;font-weight:400'>/day</span></b><span style='color:#aaa'>07** *** ***</span></div><div style='display:flex;gap:8px;margin-top:10px'><button class=btn2 onclick=\"viewp('"+m.name+"')\">View Profile</button><button class=btn3 onclick=\"unlock('"+m.name+"')\">Unlock Contact • KES 100</button></div>";
+   list.prepend(d);
+  });
+ }catch(e){}
+}
+window.addEventListener("load",()=>setTimeout(loadVerified,800));
+</script>
 </body></html>
