@@ -184,4 +184,24 @@ window.unlock=async function(n){
  }
 };
 </script>
+
+<script>
+// clean-fake-payments-v2
+window.alogin=async function(){
+ let email=document.getElementById("adminemail").value.trim();
+ let pass=document.getElementById("adminpass").value;
+ if(!email||!pass) return alert("Enter Admin email and password");
+ let r=await sb.auth.signInWithPassword({email:email,password:pass});
+ if(r.error) return alert("Login failed: "+r.error.message);
+ alert("Welcome Admin");
+ await window.renderAdmin();
+ let mam=await sb.from("mamafuas").select("*");
+ if(!mam.error){
+  let v=mam.data.filter(m=>m.status==="verified").length;
+  document.querySelectorAll("#adash p").forEach(p=>{
+   if(p.innerText.includes("Verified:")) p.innerHTML="<b>Total:</b> "+mam.data.length+" | <b>Verified:</b> "+v+" | <b>Pending:</b> <span id=apend>"+mam.data.filter(m=>m.status==="pending").length+"</span>";
+  });
+ }
+};
+</script>
 </body></html>
