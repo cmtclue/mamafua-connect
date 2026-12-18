@@ -562,4 +562,53 @@ window.addEventListener("load",()=>{
  },1000);
 });
 </script>
+
+<script>
+// verified-count-fix
+setInterval(async()=>{
+ let dash=document.getElementById("adash");
+ if(!dash || dash.offsetParent===null) return;
+ let r=await sb.from("mamafuas").select("status");
+ if(r.error) return;
+ let v=r.data.filter(m=>m.status==="verified").length;
+ let p=r.data.filter(m=>m.status==="pending").length;
+ dash.querySelectorAll("p").forEach(el=>{
+  if(el.innerText.includes("Verified:")){
+   el.innerHTML="<b>Total:</b> "+r.data.length+" | <b>Verified:</b> "+v+" | <b>Pending:</b> <span id=apend>"+p+"</span>";
+  }
+ });
+},2000);
+</script>
+
+<script>
+// available-per-row-v2
+window.toggleAvailable=async function(name,current){
+ let r=await sb.from("mamafuas").update({available:!current}).ilike("name",name);
+ if(r.error) return alert(r.error.message);
+ alert(name+" is now "+(!current?"🟢 Available Today":"🔴 Busy Today"));
+ location.reload();
+};
+setInterval(async()=>{
+ let big=document.getElementById("availbtn");
+ if(big) big.remove();
+ let dash=document.getElementById("adash");
+ if(!dash || dash.offsetParent===null) return;
+ let rows=dash.querySelectorAll(".adm");
+ if(!rows.length) return;
+ let r=await sb.from("mamafuas").select("name,available");
+ if(r.error) return;
+ rows.forEach(row=>{
+  if(row.querySelector(".availtoggle")) return;
+  let txt=row.innerText||"";
+  let m=r.data.find(x=>txt.startsWith(x.name));
+  if(!m) return;
+  let b=document.createElement("button");
+  b.className="availtoggle";
+  b.innerText=m.available?"🟢 Available":"🔴 Busy";
+  b.style.cssText="margin-left:8px;padding:6px 10px;border-radius:8px;border:0;font-weight:bold";
+  b.onclick=()=>toggleAvailable(m.name,m.available);
+  row.appendChild(b);
+ });
+},1500);
+</script>
 </body></html>
