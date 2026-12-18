@@ -456,4 +456,38 @@ window.unlockProfile=async function(id,name){
  showProfile(id,true);
 };
 </script>
+
+<script>
+// client-dash-v1
+async function renderMyUnlocks(){
+ let dash=document.getElementById("dash")||document.getElementById("dashboard");
+ if(!dash) return;
+ let box=document.getElementById("myunlocks");
+ if(!box){box=document.createElement("div");box.id="myunlocks";dash.appendChild(box);}
+ let payers=[];
+ for(let i=0;i<localStorage.length;i++){
+  let k=localStorage.key(i);
+  if(k && k.startsWith("payer_")) payers.push(localStorage.getItem(k));
+ }
+ if(!payers.length){
+  box.innerHTML="<h3>My Unlocks</h3><div class=card>No unlock yet. Unlock a Mamafua for KES 100, she will show here for 24 hours.</div>";
+  return;
+ }
+ box.innerHTML="<h3>My Unlocks</h3><div class=card>Loading...</div>";
+ let r=await sb.from("payments").select("*").in("client_phone",payers).order("created_at",{ascending:false});
+ if(r.error){box.innerHTML="<h3>My Unlocks</h3><div class=card>"+r.error.message+"</div>";return;}
+ let seen={},rows=[];
+ r.data.forEach(p=>{if(!seen[p.mamafua_name]){seen[p.mamafua_name]=1;rows.push(p);}});
+ box.innerHTML="<h3>My Unlocks</h3>"+rows.map(p=>{
+  let left=new Date(p.created_at).getTime()+24*3600*1000-Date.now();
+  let txt=left>0?Math.floor(left/3600000)+"h "+Math.floor(left%3600000/60000)+"m left":"Expired - unlock again";
+  return "<div class=card><b>"+p.mamafua_name+"</b><br>Paid KES "+p.amount+"<br><span style='color:"+(left>0?"#4ade80":"#f87171")+"'>⏰ "+txt+"</span></div>";
+ }).join("");
+}
+document.addEventListener("click",(e)=>{
+ let t=(e.target.innerText||"").trim();
+ if(t.endsWith("Dash")) setTimeout(renderMyUnlocks,600);
+},true);
+window.addEventListener("load",()=>setTimeout(renderMyUnlocks,1500));
+</script>
 </body></html>
