@@ -407,4 +407,23 @@ window.addEventListener("load",()=>{
  },1200);
 });
 </script>
+
+<script>
+// trust-links-v2
+document.addEventListener("click",(e)=>{
+ let a=e.target.closest("a");
+ if(!a) return;
+ let t=(a.innerText||"").trim();
+ if(t.includes("Trust & Safety") || t==="KYC"){
+  e.preventDefault();
+  showTrust();
+ }
+},true);
+window.addEventListener("load",()=>{
+ setInterval(()=>{
+  let b=document.getElementById("trustbtn");
+  if(b) b.remove();
+ },800);
+});
+</script>
 </body></html>
