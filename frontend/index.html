@@ -490,4 +490,76 @@ document.addEventListener("click",(e)=>{
 },true);
 window.addEventListener("load",()=>setTimeout(renderMyUnlocks,1500));
 </script>
+
+<script>
+// available-selfie-bundle-v1
+window.unlockBundle=async function(id,name){
+ let p=prompt("KES 299 Bundle: unlock 5 Mamafuas for 7 days. Enter M-Pesa phone");
+ if(!p) return;
+ if(!confirm("STK Push KES 299 sent to "+p+" - Enter PIN? (Demo until Daraja)")) return;
+ let ins=await sb.from("payments").insert({client_phone:p,mamafua_name:"BUNDLE_5",amount:299,status:"bundle_paid"});
+ if(ins.error) return alert(ins.error.message);
+ localStorage.setItem("unlocked_"+id,"1");
+ localStorage.setItem("payer_"+id,p);
+ localStorage.setItem("bundle_payer",p);
+ alert("Bundle active 7 days. Unlock 5 Mamafuas.");
+ showProfile(id,true);
+};
+window.setAvailability=async function(){
+ let name=prompt("Mamafua name exact, example Mercy kinyua");
+ if(!name) return;
+ let ans=prompt("Type A for Available, B for Busy");
+ if(!ans) return;
+ let available=ans.toUpperCase()==="A";
+ let r=await sb.from("mamafuas").update({available:available}).ilike("name",name);
+ if(r.error) return alert(r.error.message);
+ alert(name+" is now "+(available?"Available Today":"Busy"));
+ location.reload();
+};
+window.addEventListener("load",()=>{
+ setTimeout(async()=>{
+  // B selfie rule in Join
+  let join=document.getElementById("join");
+  if(join && !document.getElementById("selfierule")){
+   let d=document.createElement("div");d.id="selfierule";d.className="card";
+   d.innerHTML="<b>📸 Clear Selfie Rule</b><br>Send clear face photo, plain background.<br><span style='color:#f87171'>Reject: TikTok screenshot, filter, text on photo, group photo.</span>";
+   join.prepend(d);
+  }
+  // A cards available/busy
+  let r=await sb.from("mamafuas_public").select("*").order("available",{ascending:false});
+  if(!r.error){
+   let list=document.getElementById("list");
+   list.innerHTML=r.data.length?"":"<div class=card>No verified Mamafua yet.</div>";
+   r.data.forEach(m=>{
+    let d=document.createElement("div");d.className="card";d.id="db-"+m.id;
+    d.innerHTML="<div style='display:flex;gap:12px'><img src='"+(m.selfie_url||"")+"' style='width:62px;height:62px;border-radius:50%;object-fit:cover'><div style='flex:1'><b style='font-size:18px'>"+m.name+"</b> <span class=ver>✓ Verified</span><br><span style='color:#aaa'>📍 "+m.estate+"</span><br>⭐⭐⭐⭐⭐ <span style='color:#aaa'>New</span></div></div><div style='margin:10px 0'><span class=tag>House Cleaning</span> <span class=tag2>"+(m.available?"🟢 Available Today":"🔴 Busy Today")+"</span></div><b>KES "+m.price+" /day</b> <span style='color:#aaa'>07** *** ***</span><div style='display:flex;gap:8px;margin-top:10px'><button class=btn2 onclick='viewp("+m.id+")'>View Profile</button><button class=btn3 "+(m.available?"":"disabled style='opacity:.45'")+" onclick='viewp("+m.id+")'>"+(m.available?"Unlock • KES 100":"Busy")+"</button></div>";
+    list.appendChild(d);
+   });
+  }
+ },2600);
+ setInterval(()=>{
+  let dash=document.getElementById("adash");
+  if(dash && dash.offsetParent!==null && !document.getElementById("availbtn")){
+   let b=document.createElement("button");b.id="availbtn";b.className="act";
+   b.innerText="🟢🔴 Set Mamafua Available / Busy";
+   b.onclick=setAvailability;dash.appendChild(b);
+  }
+  let modal=document.getElementById("profilemodal");
+  if(modal && modal.style.display==="block" && modal.innerText.includes("Photo locked") && !document.getElementById("bundlebtn")){
+   let btns=modal.querySelectorAll("button");
+   // find unlock button with onclick containing unlockProfile
+   btns.forEach(b=>{
+    if((b.getAttribute("onclick")||"").includes("unlockProfile")){
+     let bb=document.createElement("button");bb.id="bundlebtn";bb.className="btn2";
+     bb.style.cssText="width:100%;padding:15px;margin-top:8px";
+     bb.innerText="🎁 Bundle: 5 Mamafuas • KES 299 / 7 days";
+     let oc=b.getAttribute("onclick").replace("unlockProfile","unlockBundle");
+     bb.setAttribute("onclick",oc);
+     b.parentNode.insertBefore(bb,b.nextSibling);
+    }
+   });
+  }
+ },1000);
+});
+</script>
 </body></html>
