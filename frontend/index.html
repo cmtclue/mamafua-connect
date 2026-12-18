@@ -224,4 +224,32 @@ window.alogin=async function(){
  await showPayments();
 };
 </script>
+
+<script>
+// admin-session-v4
+document.addEventListener("click",async(e)=>{
+ if(e.target && e.target.id==="logoutbtn"){
+  await sb.auth.signOut();
+  localStorage.removeItem("mamafua_admin");
+  location.hash="";
+  location.reload();
+ }
+});
+let prevAlogin4=window.alogin;
+window.alogin=async function(){
+ await prevAlogin4();
+ let s=await sb.auth.getSession();
+ if(s.data.session){localStorage.setItem("mamafua_admin","1");location.hash="admin";}
+};
+window.addEventListener("load",async()=>{
+ if(localStorage.getItem("mamafua_admin")!=="1") return;
+ let s=await sb.auth.getSession();
+ if(!s.data.session) return;
+ setTimeout(async()=>{
+  let btns=[...document.querySelectorAll("button,a,div")].filter(x=>x.innerText && x.innerText.trim().endsWith("Admin"));
+  if(btns.length) btns[btns.length-1].click();
+  setTimeout(async()=>{await window.renderAdmin();await showPayments();},500);
+ },900);
+});
+</script>
 </body></html>
