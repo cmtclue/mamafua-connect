@@ -540,7 +540,7 @@ window.addEventListener("load",()=>{
  setInterval(()=>{
   let dash=document.getElementById("adash");
   if(dash && dash.offsetParent!==null && !document.getElementById("availbtn")){
-   let b=document.createElement("button");b.id="availbtn";b.className="act";
+   let b=document.createElement("button");b.id="availbtn";b.className="act";b.style.display="none";
    b.innerText="🟢🔴 Set Mamafua Available / Busy";
    b.onclick=setAvailability;dash.appendChild(b);
   }
@@ -573,7 +573,7 @@ setInterval(async()=>{
  let v=r.data.filter(m=>m.status==="verified").length;
  let p=r.data.filter(m=>m.status==="pending").length;
  dash.querySelectorAll("p").forEach(el=>{
-  if(el.innerText.includes("Verified:")){
+  if(el.innerText.includes("Verified:") && !el.innerText.includes("Verified: "+v+" |")){
    el.innerHTML="<b>Total:</b> "+r.data.length+" | <b>Verified:</b> "+v+" | <b>Pending:</b> <span id=apend>"+p+"</span>";
   }
  });
@@ -610,5 +610,13 @@ setInterval(async()=>{
   row.appendChild(b);
  });
 },1500);
+</script>
+
+<script>
+// admin-stable-v1
+setInterval(()=>{
+ let big=document.getElementById("availbtn");
+ if(big) big.style.display="none";
+},500);
 </script>
 </body></html>
