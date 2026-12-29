@@ -130,7 +130,7 @@ window.alogin=async function(){
  alert("Welcome Admin");
  renderAdmin();
 };
-window.approveKyc=async function(id){let r=await sb.from("mamafuas").update({status:"verified"}).eq("id",id);if(r.error)return alert(r.error.message);alert("APPROVED saved");renderAdmin();};
+window.approveKyc=async function(id){let r=await sb.from("mamafuas").update({status:"verified"}).eq("id",id);if(r.error)return alert(r.error.message);alert("APPROVED saved");renderAdmin();await loadVerified();};
 window.rejectKyc=async function(id){let r=await sb.from("mamafuas").update({status:"rejected"}).eq("id",id);if(r.error)return alert(r.error.message);alert("REJECTED saved");renderAdmin();};
 window.deleteKyc=async function(id){if(!confirm("Delete this Mamafua forever?"))return;let r=await sb.from("mamafuas").delete().eq("id",id);if(r.error)return alert(r.error.message);alert("DELETED");renderAdmin();};
 </script>
