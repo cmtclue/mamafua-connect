@@ -25,4 +25,3 @@ Language: Simple English only
 
 Live: Cloudflare Workers mamafua-connect.makinocmt.workers.dev auto-deploy from GitHub main. Netlify is backup only, credits paused. Push = live, no zip.
 
-Live: Cloudflare Workers mamafua-connect.makinocmt.workers.dev auto-deploy from GitHub main. Netlify is backup only, credits paused. Push = live, no zip.
