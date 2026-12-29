@@ -24,3 +24,5 @@ Language: Simple English only
 6. Use fake phone 0712345678 in examples, never a real phone.
 
 Live: Cloudflare Workers mamafua-connect.makinocmt.workers.dev auto-deploy from GitHub main. Netlify is backup only, credits paused. Push = live, no zip.
+
+Live: Cloudflare Workers mamafua-connect.makinocmt.workers.dev auto-deploy from GitHub main. Netlify is backup only, credits paused. Push = live, no zip.
